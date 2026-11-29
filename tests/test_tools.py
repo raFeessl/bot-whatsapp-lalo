@@ -69,17 +69,17 @@ async def test_disponibilidad_fecha_invalida():
 
 @pytest.fixture
 async def ctx(tmp_path):
-    s = Settings(db_path=str(tmp_path / "b.db"), approver_numbers=frozenset({"5215511111111", "5215522222222"}))
+    s = Settings(db_path=str(tmp_path / "b.db"), lalo_number="5215511111111", rafael_number="5215522222222")
     store = Store(s.db_path)
     async with httpx.AsyncClient() as http:
         yield ToolContext(settings=s, store=store, client=WhatsAppClient(s, http, store), rates=RATES, phone="5215512345678")
 
 
-async def test_pedir_aprobacion_sends_to_all_approvers_only(ctx):
+async def test_pedir_aprobacion_sends_only_to_lalo(ctx):
     folio = registrar_solicitud(ctx.store, ctx.phone, {"tipo_evento": "boda", "fecha": "2027-02-14", "oferta_mxn": 14000})
     await pedir_aprobacion(ctx.store, ctx.client, ctx.settings, folio)
     phones = sorted(o["phone"] for o in ctx.store.outbox())
-    assert phones == ["5215511111111", "5215522222222"]
+    assert phones == ["5215511111111"]
     body = ctx.store.outbox()[0]["body"]
     assert folio in body and "APROBAR" in body and "CONTRA" in body and "RECHAZAR" in body
 

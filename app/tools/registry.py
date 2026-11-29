@@ -41,7 +41,7 @@ TOOL_DEFINITIONS: list[dict] = [
          "nombre_cliente": {"type": "string"}, "notas": {"type": "string"}},
          "required": ["tipo_evento", "fecha"], "additionalProperties": False}},
     {"name": "pedir_aprobacion",
-     "description": "Envía la solicitud con folio a Lalo y Rafael para que aprueben, hagan contraoferta o rechacen.",
+     "description": "Envía la solicitud con folio a Lalo para que apruebe, hagan contraoferta o rechacen.",
      "input_schema": {"type": "object", "properties": {"folio": {"type": "string"}},
                       "required": ["folio"], "additionalProperties": False}},
 ]

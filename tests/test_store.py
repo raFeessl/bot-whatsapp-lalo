@@ -62,8 +62,10 @@ def test_last_inbound_at(store):
 
 def test_settings_dry_run_defaults_true(monkeypatch):
     monkeypatch.delenv("DRY_RUN", raising=False)
-    monkeypatch.setenv("APPROVER_NUMBERS", "5215511111111, 5215522222222")
+    monkeypatch.setenv("LALO_NUMBER", "+5215511111111")
+    monkeypatch.setenv("RAFAEL_NUMBER", "5215522222222")
     s = Settings.from_env()
     assert s.dry_run is True
     assert s.fable_monthly_cap_usd == 12.0
-    assert s.approver_numbers == frozenset({"5215511111111", "5215522222222"})
+    assert s.lalo_number == "5215511111111"
+    assert s.approver_numbers == frozenset({"5215511111111"})

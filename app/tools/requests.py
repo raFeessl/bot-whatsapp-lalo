@@ -1,4 +1,4 @@
-"""Solicitudes de contratación con folio y petición de aprobación a Lalo o Rafael."""
+"""Solicitudes de contratación con folio y petición de aprobación a Lalo (solo él aprueba)."""
 from __future__ import annotations
 
 from app.config import Settings

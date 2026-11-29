@@ -1,0 +1,7 @@
+.git
+.superpowers
+tests
+docs
+__pycache__
+*.db
+.env

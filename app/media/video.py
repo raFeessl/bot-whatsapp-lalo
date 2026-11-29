@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import subprocess
+
+from app.whatsapp.client import MediaUnavailable
 import tempfile
 from pathlib import Path
 
@@ -20,6 +22,13 @@ def _duration(path: Path) -> float:
 
 
 def extract_video(data: bytes, max_frames: int = 4, max_seconds: int = MAX_SECONDS) -> tuple[list[bytes], bytes | None]:
+    try:
+        return _extract(data, max_frames, max_seconds)
+    except (subprocess.CalledProcessError, ValueError) as exc:
+        raise MediaUnavailable(f"video ilegible: {exc}") from exc
+
+
+def _extract(data: bytes, max_frames: int, max_seconds: int) -> tuple[list[bytes], bytes | None]:
     if len(data) > MAX_BYTES:
         raise MediaTooLarge("más de 100 MB")
     with tempfile.TemporaryDirectory() as d:
@@ -28,6 +37,8 @@ def extract_video(data: bytes, max_frames: int = 4, max_seconds: int = MAX_SECON
         dur = _duration(src)
         if dur > max_seconds:
             raise MediaTooLarge(f"{dur:.0f} s")
+        if dur <= 0:
+            raise ValueError("duración desconocida")
         frames = []
         for i in range(max_frames):
             t = dur * (i + 0.5) / max_frames

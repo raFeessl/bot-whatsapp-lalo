@@ -11,7 +11,8 @@ from app.whatsapp.parse import InboundMessage
 
 OPT_OUT_PATTERNS = [r"baja", r"stop", r"ya no", r"ya no me escribas", r"no me escribas", r"no me escriban"]
 OPT_OUT_CONFIRM = ("Listo, ya no te escribiremos y borramos esta conversación. "
-                   "Si algún día quieres contratar a Lalo, escríbenos de nuevo.")
+                   "Si algún día quieres contratar a Lalo, escribe ALTA.")
+OPT_IN_CONFIRM = "¡Bienvenido de nuevo! Cuéntame qué evento tienes en mente."
 
 
 def _norm(text: str) -> str:
@@ -33,6 +34,9 @@ def first_contact_notice(privacy_url: str) -> str:
 async def handle_privacy(msg: InboundMessage, store: Store, client: WhatsAppClient, settings: Settings) -> bool:
     """Devuelve True si el mensaje ya quedó atendido y no debe pasar al agente."""
     if store.is_opted_out(msg.from_):
+        if msg.kind == "text" and _norm(msg.text or "") == "alta":
+            store.opt_in(msg.from_)
+            await client.send_text(msg.from_, OPT_IN_CONFIRM)
         return True
     if msg.kind in {"text", "interactive"} and is_opt_out_text(msg.text or ""):
         store.opt_out(msg.from_)

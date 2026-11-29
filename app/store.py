@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS requests (
 CREATE TABLE IF NOT EXISTS optouts (phone TEXT PRIMARY KEY, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS spend (month TEXT PRIMARY KEY, usd REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS cap_alerts (month TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS evals (phone TEXT NOT NULL, tipo TEXT NOT NULL, PRIMARY KEY (phone, tipo));
 CREATE TABLE IF NOT EXISTS noticed (phone TEXT PRIMARY KEY, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS outbox (
   id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT NOT NULL, body TEXT NOT NULL, at TEXT NOT NULL);
@@ -110,6 +111,15 @@ class Store:
     def opt_out(self, phone: str) -> None:
         with self._conn() as c:
             c.execute("INSERT OR IGNORE INTO optouts VALUES (?, ?)", (phone, _now()))
+
+    def opt_in(self, phone: str) -> None:
+        with self._conn() as c:
+            c.execute("DELETE FROM optouts WHERE phone=?", (phone,))
+
+    def mark_evaluated(self, phone: str, tipo: str) -> bool:
+        """True solo la primera vez por cliente y tipo de evento (evita adivinar el mínimo)."""
+        with self._conn() as c:
+            return c.execute("INSERT OR IGNORE INTO evals VALUES (?, ?)", (phone, tipo)).rowcount == 1
 
     def is_opted_out(self, phone: str) -> bool:
         with self._conn() as c:

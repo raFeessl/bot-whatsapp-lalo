@@ -1,6 +1,7 @@
 """Definición de herramientas para Fable y ejecución segura."""
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 
 from app.config import Settings
@@ -9,6 +10,8 @@ from app.tools.calendar import FreeBusy, consultar_disponibilidad
 from app.tools.rates import evaluar_oferta
 from app.tools.requests import pedir_aprobacion, registrar_solicitud
 from app.whatsapp.client import WhatsAppClient
+
+log = logging.getLogger(__name__)
 
 
 @dataclass
@@ -37,7 +40,7 @@ TOOL_DEFINITIONS: list[dict] = [
      "input_schema": {"type": "object", "properties": {
          "tipo_evento": {"type": "string"}, "fecha": {"type": "string"}, "horario": {"type": "string"},
          "ciudad": {"type": "string"}, "lugar": {"type": "string"}, "asistentes": {"type": "integer"},
-         "formato": {"type": "string"}, "oferta_mxn": {"type": "integer"}, "evaluacion": {"type": "string"},
+         "formato": {"type": "string"}, "oferta_mxn": {"type": "integer"},
          "nombre_cliente": {"type": "string"}, "notas": {"type": "string"}},
          "required": ["tipo_evento", "fecha"], "additionalProperties": False}},
     {"name": "pedir_aprobacion",
@@ -52,9 +55,19 @@ async def run_tool(name: str, data: dict, ctx: ToolContext) -> dict:
         if name == "consultar_disponibilidad":
             return await consultar_disponibilidad(data.get("fecha", ""), ctx.settings, ctx.freebusy)
         if name == "evaluar_oferta":
-            return evaluar_oferta(data.get("tipo_evento", ""), int(data.get("monto_mxn", 0)), ctx.rates)
+            tipo = (data.get("tipo_evento") or "").strip().lower()
+            if not ctx.store.mark_evaluated(ctx.phone, tipo):
+                return {"resultado": "ya_evaluado",
+                        "nota": "Ya se evaluó una oferta para este evento. No vuelvas a evaluar: registra la "
+                                "solicitud y pide aprobación a Lalo con la mejor oferta del cliente."}
+            return evaluar_oferta(tipo, int(data.get("monto_mxn", 0)), ctx.rates)
         if name == "registrar_solicitud":
-            return {"folio": registrar_solicitud(ctx.store, ctx.phone, dict(data))}
+            datos = dict(data)
+            datos.pop("evaluacion", None)
+            if datos.get("oferta_mxn"):
+                datos["evaluacion"] = evaluar_oferta(datos.get("tipo_evento", ""), int(datos["oferta_mxn"]),
+                                                     ctx.rates)["resultado"]
+            return {"folio": registrar_solicitud(ctx.store, ctx.phone, datos)}
         if name == "pedir_aprobacion":
             req = ctx.store.get_request(data.get("folio", ""))
             if not req or req["phone"] != ctx.phone:
@@ -62,5 +75,6 @@ async def run_tool(name: str, data: dict, ctx: ToolContext) -> dict:
             await pedir_aprobacion(ctx.store, ctx.client, ctx.settings, req["folio"])
             return {"enviado": True, "nota": "Dile al cliente que Lalo lo revisa y le respondemos pronto."}
         return {"error": f"Herramienta desconocida: {name}"}
-    except (ValueError, TypeError) as exc:
-        return {"error": str(exc)}
+    except Exception as exc:  # nunca dejar un tool_use sin tool_result
+        log.exception("Herramienta %s falló", name)
+        return {"error": f"No se pudo completar ({type(exc).__name__}). Dile al cliente que lo revisas con Lalo."}

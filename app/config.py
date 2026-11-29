@@ -11,6 +11,14 @@ def _bool(value: str | None, default: bool) -> bool:
     return value.strip().lower() in {"1", "true", "yes", "si", "sí"}
 
 
+def norm_mx(number: str | None) -> str:
+    """Normaliza números: solo dígitos y móviles de México como 521 + 10 dígitos (formato wa_id)."""
+    digits = "".join(ch for ch in (number or "") if ch.isdigit())
+    if digits.startswith("52") and len(digits) == 12:
+        return "521" + digits[2:]
+    return digits
+
+
 @dataclass(frozen=True)
 class Settings:
     whatsapp_token: str = ""
@@ -31,7 +39,7 @@ class Settings:
 
     @property
     def approver_numbers(self) -> frozenset[str]:
-        return frozenset({self.lalo_number} - {""})
+        return frozenset({norm_mx(self.lalo_number)} - {""})
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -44,8 +52,8 @@ class Settings:
             graph_api_version=e("GRAPH_API_VERSION", ""),
             anthropic_api_key=e("ANTHROPIC_API_KEY", ""),
             groq_api_key=e("GROQ_API_KEY", ""),
-            lalo_number=(e("LALO_NUMBER", "") or "").strip().lstrip("+"),
-            rafael_number=(e("RAFAEL_NUMBER", "") or "").lstrip("+"),
+            lalo_number=norm_mx(e("LALO_NUMBER", "")),
+            rafael_number=norm_mx(e("RAFAEL_NUMBER", "")),
             fable_monthly_cap_usd=float(e("FABLE_MONTHLY_CAP_USD", "12") or 12),
             db_path=e("DB_PATH", "bot.db"),
             dry_run=_bool(e("DRY_RUN"), True),

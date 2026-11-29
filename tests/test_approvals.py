@@ -97,7 +97,7 @@ async def test_outside_24h_no_free_text(env, monkeypatch):
     monkeypatch.setattr(store, "last_inbound_at", lambda phone: old)
     await handle_approval(msg(LALO, f"APROBAR {folio}"), store, wa, s)
     assert store.outbox(CLIENTE) == []
-    assert store.get_request(folio)["status"] == "pendiente_plantilla"
+    assert store.get_request(folio)["status"] == "pendiente_plantilla:aprobada"
     assert any(folio in o["body"] for o in store.outbox(RAFA))
 
 

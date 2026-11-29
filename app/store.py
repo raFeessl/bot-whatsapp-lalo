@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS requests (
 CREATE TABLE IF NOT EXISTS optouts (phone TEXT PRIMARY KEY, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS spend (month TEXT PRIMARY KEY, usd REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS cap_alerts (month TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS noticed (phone TEXT PRIMARY KEY, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS outbox (
   id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT NOT NULL, body TEXT NOT NULL, at TEXT NOT NULL);
 """
@@ -113,6 +114,11 @@ class Store:
     def is_opted_out(self, phone: str) -> bool:
         with self._conn() as c:
             return c.execute("SELECT 1 FROM optouts WHERE phone=?", (phone,)).fetchone() is not None
+
+    def mark_noticed(self, phone: str) -> bool:
+        """True solo la primera vez: sirve para mandar el aviso de privacidad una vez."""
+        with self._conn() as c:
+            return c.execute("INSERT OR IGNORE INTO noticed VALUES (?, ?)", (phone, _now())).rowcount == 1
 
     # Gasto mensual
     def add_spend(self, month: str, usd: float) -> None:

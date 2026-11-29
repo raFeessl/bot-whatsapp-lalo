@@ -1,0 +1,6 @@
+.superpowers/
+__pycache__/
+*.db
+.env
+rates.json
+.venv/

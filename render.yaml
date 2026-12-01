@@ -1,4 +1,4 @@
-# Asistente de contrataciones de Lalo Hernández. No se aplica sin permiso de Rafael.
+# Asistente de contrataciones de Lalo Hernández. El servicio se crea en Render solo con permiso del Director General.
 services:
   - type: web
     name: asistente-lalo
@@ -7,7 +7,7 @@ services:
     region: oregon
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
-    autoDeployTrigger: off
+    autoDeployTrigger: commit   # política ABZUG: publica solo al fusionar en main
     disk:
       name: datos
       mountPath: /data

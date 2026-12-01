@@ -17,7 +17,7 @@ RATES = {"puede_decir_precio": "lista", "anticipo_pct": 50,
 
 
 def test_evaluar_oferta_alcanza():
-    assert evaluar_oferta("boda", 14000, RATES) == {"resultado": "alcanza"}
+    assert evaluar_oferta("boda", 14000, RATES) == {"resultado": "abajo_de_lista"}
 
 
 def test_evaluar_oferta_no_alcanza():

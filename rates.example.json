@@ -3,8 +3,22 @@
   "puede_decir_precio": "desde",
   "anticipo_pct": 50,
   "eventos": {
-    "boda": {"lista_mxn": null, "minimo_mxn": null, "duracion_min": null},
-    "corporativo": {"lista_mxn": null, "minimo_mxn": null, "duracion_min": null},
-    "bar": {"lista_mxn": null, "minimo_mxn": null, "duracion_min": null}
-  }
+    "boda": {
+      "lista_mxn": null,
+      "minimo_mxn": null,
+      "duracion_min": null
+    },
+    "corporativo": {
+      "lista_mxn": null,
+      "minimo_mxn": null,
+      "duracion_min": null
+    },
+    "bar": {
+      "lista_mxn": null,
+      "minimo_mxn": null,
+      "duracion_min": null
+    }
+  },
+  "hora_extra_mxn": null,
+  "viaticos": null
 }

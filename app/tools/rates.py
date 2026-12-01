@@ -17,10 +17,16 @@ def _evento(tipo: str, rates: dict) -> dict:
 
 
 def evaluar_oferta(tipo_evento: str, monto_mxn: int, rates: dict) -> dict:
-    minimo = _evento(tipo_evento, rates).get("minimo_mxn")
+    ev = _evento(tipo_evento, rates)
+    minimo, lista = ev.get("minimo_mxn"), ev.get("lista_mxn")
     if not minimo:
         return {"resultado": "sin_tarifa"}
-    return {"resultado": "alcanza" if int(monto_mxn) >= int(minimo) else "no_alcanza"}
+    monto = int(monto_mxn)
+    if monto < int(minimo):
+        return {"resultado": "no_alcanza"}
+    if not lista:
+        return {"resultado": "alcanza"}
+    return {"resultado": "cubre_lista" if monto >= int(lista) else "abajo_de_lista"}
 
 
 def precio_publico(tipo_evento: str, rates: dict) -> str | None:

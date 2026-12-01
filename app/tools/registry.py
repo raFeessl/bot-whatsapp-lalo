@@ -31,7 +31,8 @@ TOOL_DEFINITIONS: list[dict] = [
                       "required": ["fecha"], "additionalProperties": False}},
     {"name": "evaluar_oferta",
      "description": "Compara la oferta del cliente con el mínimo confidencial de Lalo. Responde solo "
-                    "alcanza, no_alcanza o sin_tarifa; nunca da montos.",
+                    "cubre_lista, abajo_de_lista (llega al mínimo pero no a la lista), alcanza (no hay lista), "
+                    "no_alcanza o sin_tarifa; nunca da montos.",
      "input_schema": {"type": "object", "properties": {
          "tipo_evento": {"type": "string", "description": "boda, corporativo, bar, teatro, festival, cultural, serenata, casa, benefico, en_linea"},
          "monto_mxn": {"type": "integer"}}, "required": ["tipo_evento", "monto_mxn"], "additionalProperties": False}},

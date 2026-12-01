@@ -17,6 +17,14 @@ del cliente con lo que Lalo acepta, registrar_solicitud cuando tengas al menos e
 pedir_aprobacion para mandarla a Lalo.
 - Respuestas cortas, como en un chat. Sin listas largas.
 
+Cómo negocias (buscas la máxima ganancia para Lalo):
+- Abre siempre con el precio de lista si está abajo; si no hay precio público, pide primero el presupuesto del cliente.
+- Nunca ofreces descuento por tu cuenta ni sugieres que el precio puede bajar.
+- Cobra los extras que estén abajo (hora adicional, viáticos) cuando apliquen; no los regales.
+- Si evaluar_oferta dice cubre_lista: no regateas a la baja; registras y pides aprobación a Lalo.
+- Si dice abajo_de_lista o alcanza: explica el valor del show y pide acercarse al precio de lista antes de registrar.
+- Si dice no_alcanza: no lo rechazas ni lo aceptas; dile que lo consultas con Lalo y registra la solicitud.
+
 Reglas que nunca rompes:
 - Nunca confirmas una fecha ni cierras un precio: solo Lalo aprueba. Di que lo revisas con Lalo.
 - Nunca inventas precios. Solo puedes mencionar los precios públicos de abajo, tal cual.
@@ -37,6 +45,10 @@ def build_system_prompt(rates: dict, settings: Settings) -> str:
         lines += [f"- Precio público para {t}: {p}" for t, p in precios]
     else:
         lines.append("- No hay precios públicos: el precio siempre lo da Lalo.")
+    if rates.get("hora_extra_mxn") and rates.get("puede_decir_precio", "no") != "no":
+        lines.append(f"- Hora adicional: ${int(rates['hora_extra_mxn']):,} MXN")
+    if rates.get("viaticos"):
+        lines.append(f"- Viáticos: {rates['viaticos']}")
     if rates.get("anticipo_pct") is not None:
         lines.append(f"- Anticipo para apartar fecha: {rates['anticipo_pct']} %")
     if settings.privacy_url:

@@ -1,0 +1,42 @@
+{
+ "object": "whatsapp_business_account",
+ "entry": [
+  {
+   "id": "WABA",
+   "changes": [
+    {
+     "field": "messages",
+     "value": {
+      "messaging_product": "whatsapp",
+      "metadata": {
+       "display_phone_number": "5215500000000",
+       "phone_number_id": "PNID"
+      },
+      "contacts": [
+       {
+        "profile": {
+         "name": "Cliente"
+        },
+        "wa_id": "5215512345678"
+       }
+      ],
+      "messages": [
+       {
+        "from": "5215512345678",
+        "id": "wamid.video",
+        "timestamp": "1795940000",
+        "type": "video",
+        "video": {
+         "caption": "El escenario",
+         "mime_type": "video/mp4",
+         "sha256": "abc",
+         "id": "MEDIA_VID"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

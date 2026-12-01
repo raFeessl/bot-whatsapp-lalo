@@ -1,0 +1,42 @@
+{
+ "object": "whatsapp_business_account",
+ "entry": [
+  {
+   "id": "WABA",
+   "changes": [
+    {
+     "field": "messages",
+     "value": {
+      "messaging_product": "whatsapp",
+      "metadata": {
+       "display_phone_number": "5215500000000",
+       "phone_number_id": "PNID"
+      },
+      "contacts": [
+       {
+        "profile": {
+         "name": "Cliente"
+        },
+        "wa_id": "5215512345678"
+       }
+      ],
+      "messages": [
+       {
+        "from": "5215512345678",
+        "id": "wamid.location",
+        "timestamp": "1795940000",
+        "type": "location",
+        "location": {
+         "address": "Av. Reforma 1, CDMX",
+         "latitude": 19.4326,
+         "longitude": -99.1332,
+         "name": "Salón Reforma"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

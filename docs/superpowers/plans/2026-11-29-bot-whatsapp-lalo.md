@@ -4,7 +4,7 @@
 
 **Goal:** Un servicio web que recibe mensajes de WhatsApp (texto, audio, nota de voz, imagen, video, documento, ubicación, contacto, sticker), los entiende con Claude Fable 5.2 y atiende solicitudes de contratación de Lalo como su manager, sin fijar precios ni confirmar fechas sin aprobación humana.
 
-**Architecture:** FastAPI recibe el webhook de WhatsApp Cloud API, verifica la firma, deduplica y procesa en segundo plano. Cada mensaje se normaliza a un `InboundMessage`, el contenido multimedia se convierte en bloques que Fable acepta (imagen/PDF directo; audio y video vía transcripción Groq + fotogramas con ffmpeg). Un agente con herramientas (disponibilidad, evaluar oferta, registrar solicitud, pedir aprobación) responde; todo precio o fecha pasa por aprobación de Lalo o Rafael por WhatsApp (APROBAR / CONTRA / RECHAZAR + folio). SQLite en disco de Render guarda historial, folios, bajas y gasto.
+**Architecture:** FastAPI recibe el webhook de WhatsApp Cloud API, verifica la firma, deduplica y procesa en segundo plano. Cada mensaje se normaliza a un `InboundMessage`, el contenido multimedia se convierte en bloques que Fable acepta (imagen/PDF directo; audio y video vía transcripción Groq + fotogramas con ffmpeg). Un agente con herramientas (disponibilidad, evaluar oferta, registrar solicitud, pedir aprobación) responde; todo precio o fecha pasa por aprobación de Lalo (único aprobador, decisión de Rafael 2026-11-29) por WhatsApp (APROBAR / CONTRA / RECHAZAR + folio). SQLite en disco de Render guarda historial, folios, bajas y gasto.
 
 **Tech Stack:** Python 3.12, FastAPI, uvicorn, anthropic SDK, httpx, pytest + respx, SQLite (stdlib), ffmpeg, Google Calendar freeBusy + Sheets (cuenta de servicio), Render (web service USD 7 + disco 1 GB).
 
@@ -18,7 +18,7 @@
 - Tope de gasto Fable: USD 12 al mes (`FABLE_MONTHLY_CAP_USD=12`). Al llegar al tope: no se llama a Fable, se responde un mensaje fijo y se avisa a Rafael una sola vez por mes.
 - Transcripción: Groq `whisper-large-v3-turbo`, máx. 100 MB por archivo.
 - El bot NUNCA dice el caché mínimo, NUNCA inventa un precio que no esté en la configuración de tarifas y NUNCA confirma una fecha sin un `APROBAR` de un número aprobador.
-- Aprobadores: solo números en `APPROVER_NUMBERS`. Comandos exactos: `APROBAR <folio>`, `CONTRA <folio> <monto>`, `RECHAZAR <folio>`.
+- Aprobador: solo Lalo (`LALO_NUMBER`); Rafael (`RAFAEL_NUMBER`) solo recibe avisos operativos. Un comando de cualquier otro número, incluido Rafael, se ignora. Comandos exactos: `APROBAR <folio>`, `CONTRA <folio> <monto>`, `RECHAZAR <folio>`.
 - Privacidad (LFPDPPP): primer contacto recibe el aviso corto con link al aviso de privacidad; `BAJA` (o "STOP", "ya no") registra la baja, borra historial de ese número y no se le vuelve a escribir.
 - `DRY_RUN=true` por defecto: ningún mensaje real sale a WhatsApp hasta que Rafael lo autorice. Ninguna prueba llama a APIs reales (Anthropic, Meta, Groq, Google).
 - Versión de Graph API en `GRAPH_API_VERSION` (variable de entorno, se verifica contra la documentación de Meta al desplegar; no se fija en código).
@@ -67,7 +67,7 @@ render.yaml, requirements.txt, .env.example
 **Files:** Create `app/config.py`, `app/store.py`, `requirements.txt`, `.env.example`, `tests/test_store.py`
 
 **Interfaces:**
-- Produces: `Settings.from_env() -> Settings` (campos: `whatsapp_token`, `app_secret`, `verify_token`, `phone_number_id`, `graph_api_version`, `anthropic_api_key`, `groq_api_key`, `approver_numbers: frozenset[str]`, `rafael_number`, `fable_monthly_cap_usd: float = 12.0`, `db_path`, `dry_run: bool = True`, `privacy_url`, `calendar_id`, `rates_path`).
+- Produces: `Settings.from_env() -> Settings` (campos: `whatsapp_token`, `app_secret`, `verify_token`, `phone_number_id`, `graph_api_version`, `anthropic_api_key`, `groq_api_key`, `lalo_number`, `rafael_number`, propiedad `approver_numbers -> frozenset[str]` = {lalo_number}, `fable_monthly_cap_usd: float = 12.0`, `db_path`, `dry_run: bool = True`, `privacy_url`, `calendar_id`, `rates_path`).
 - Produces: `Store(path)` con `mark_processed(msg_id) -> bool` (False si ya existía), `append_message(phone, role, content_json)`, `history(phone, limit=40) -> list[dict]`, `last_inbound_at(phone) -> datetime | None`, `create_request(phone, data: dict) -> str` (folio `L-0001`…), `get_request(folio) -> dict | None`, `set_request_status(folio, status, amount=None)`, `opt_out(phone)`, `is_opted_out(phone) -> bool`, `delete_history(phone)`, `add_spend(month: str, usd: float)`, `spend(month) -> float`, `flag_cap_alert(month) -> bool` (True solo la primera vez).
 
 - [ ] **Step 1:** Tests: `test_mark_processed_once` (segunda llamada False), `test_history_append_only_order`, `test_folio_sequence` (`L-0001`, `L-0002`), `test_opt_out_and_delete_history`, `test_spend_accumulates_per_month`, `test_cap_alert_only_once`, `test_settings_dry_run_defaults_true`.
@@ -152,14 +152,14 @@ render.yaml, requirements.txt, .env.example
 - Produces: `evaluar_oferta(tipo_evento: str, monto_mxn: int, rates) -> {"resultado": "alcanza"|"no_alcanza"|"sin_tarifa"}` (nunca incluye montos).
 - Produces: `precio_publico(tipo_evento, rates) -> str | None` según `puede_decir_precio` (None si "no" o sin tarifa).
 - Produces: `async consultar_disponibilidad(fecha_iso: str, settings) -> {"libre": bool|None, "nota": str}` (Calendar freeBusy; `None` si no hay calendario conectado → "lo confirmo con Lalo").
-- Produces: `registrar_solicitud(store, phone, datos: dict) -> str` (folio) y `async pedir_aprobacion(store, client, settings, folio) -> None` (manda a cada aprobador el resumen + "Responde APROBAR L-0001, CONTRA L-0001 15000 o RECHAZAR L-0001").
+- Produces: `registrar_solicitud(store, phone, datos: dict) -> str` (folio) y `async pedir_aprobacion(store, client, settings, folio) -> None` (manda a Lalo el resumen + "Responde APROBAR L-0001, CONTRA L-0001 15000 o RECHAZAR L-0001").
 - Produces: `TOOL_DEFINITIONS: list[dict]` (esquemas JSON de las 4 herramientas, descripción en español) y `async run_tool(name, input, ctx) -> dict`.
 
-- [ ] **Step 1:** Tests: `test_evaluar_oferta_never_returns_amounts` (serializa el resultado y comprueba que no aparece el mínimo ni la lista; Review Focus 2), `test_sin_tarifa`, `test_precio_publico_modes`, `test_disponibilidad_sin_calendario_es_none`, `test_disponibilidad_busy` (freeBusy simulado), `test_pedir_aprobacion_sends_to_all_approvers_only`.
+- [ ] **Step 1:** Tests: `test_evaluar_oferta_never_returns_amounts` (serializa el resultado y comprueba que no aparece el mínimo ni la lista; Review Focus 2), `test_sin_tarifa`, `test_precio_publico_modes`, `test_disponibilidad_sin_calendario_es_none`, `test_disponibilidad_busy` (freeBusy simulado), `test_pedir_aprobacion_sends_only_to_lalo`.
 - [ ] **Step 2–4:** FAIL → implementar → PASS.
 - [ ] **Step 5:** Commit `feat: herramientas de disponibilidad, oferta y solicitudes`.
 
-### Task 8: Aprobaciones de Lalo y Rafael
+### Task 8: Aprobaciones de Lalo
 
 **Files:** Create `app/approvals.py`, `tests/test_approvals.py`
 
@@ -167,7 +167,7 @@ render.yaml, requirements.txt, .env.example
 - Produces: `parse_command(text) -> tuple[str, str, int|None] | None` (`("APROBAR","L-0001",None)`, `("CONTRA","L-0001",15000)`; acepta `$15,000`).
 - Produces: `async handle_approval(msg, store, client, settings) -> bool` (True si el remitente es aprobador y el texto es comando). Al aprobar: cambia estado, avisa al cliente con texto fijo ("¡Listo! Lalo confirmó tu fecha …; te enviamos los datos para el anticipo"). CONTRA: propone el monto aprobado al cliente. RECHAZAR: mensaje amable. Si `last_inbound_at(cliente)` > 24 h: no envía texto libre, marca `pendiente_plantilla` y avisa a Rafael (Review Focus 5).
 
-- [ ] **Step 1:** Tests: `test_parse_commands`, `test_non_approver_command_ignored` (lo trata el agente como cliente), `test_unknown_folio_replies_error_to_approver`, `test_approve_notifies_client`, `test_contra_sends_amount`, `test_outside_24h_no_free_text`.
+- [ ] **Step 1:** Tests: `test_parse_commands`, `test_non_approver_command_ignored` (lo trata el agente como cliente), `test_rafael_cannot_approve`, `test_unknown_folio_replies_error_to_approver`, `test_approve_notifies_client`, `test_contra_sends_amount`, `test_outside_24h_no_free_text`.
 - [ ] **Step 2–4:** FAIL → implementar → PASS.
 - [ ] **Step 5:** Commit `feat: aprobaciones por WhatsApp`.
 

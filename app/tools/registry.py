@@ -71,6 +71,8 @@ async def run_tool(name: str, data: dict, ctx: ToolContext) -> dict:
             return await consultar_disponibilidad(data.get("fecha", ""), ctx.settings, ctx.freebusy)
         if name == "evaluar_oferta":
             tipo = (data.get("tipo_evento") or "").strip().lower()
+            if evaluar_oferta(tipo, 0, ctx.rates, formato=data.get("formato"))["resultado"] == "falta_formato":
+                return {"resultado": "falta_formato"}
             if not ctx.store.mark_evaluated(ctx.phone, tipo):
                 return {"resultado": "ya_evaluado",
                         "nota": "Ya se evaluó una oferta para este evento. No vuelvas a evaluar: registra la "

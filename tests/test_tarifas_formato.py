@@ -55,8 +55,16 @@ def test_evaluar_por_formato():
     assert evaluar_oferta("boda", 20000, RATES, formato="duo")["resultado"] == "no_alcanza"
 
 
-def test_formato_por_omision_es_solo():
-    assert evaluar_oferta("boda", 20000, RATES)["resultado"] == "cubre_lista"
+def test_sin_formato_pide_formato():
+    assert evaluar_oferta("boda", 20000, RATES) == {"resultado": "falta_formato"}
+    assert cotizar("boda", None, "2027-06-12", RATES, HOY) == {"precio": "falta_formato"}
+    assert cotizar("boda", "", "2027-06-12", RATES, HOY) == {"precio": "falta_formato"}
+
+
+def test_navidad_en_viernes_no_suma_recargo_de_viernes():
+    assert date(2026, 12, 25).weekday() == 4
+    assert recargo_pct("2026-12-25", RATES, date(2026, 11, 1)) == 50
+    assert recargo_pct("2026-12-25", RATES, date(2026, 12, 20)) == 65  # con urgente sí se suma
 
 
 def test_evaluar_con_recargo_sube_lista_y_minimo():
@@ -131,3 +139,14 @@ async def test_run_tool_cotizar(tmp_path):
                       phone="5215500000000")
     out = await run_tool("cotizar", {"tipo_evento": "boda", "formato": "duo", "fecha": "2027-06-12"}, ctx)
     assert out["precio_lista_mxn"] == 32000 and "minimo" not in json.dumps(out)
+
+
+async def test_falta_formato_no_gasta_la_evaluacion(tmp_path):
+    from app.config import Settings
+    from app.store import Store
+    from app.tools.registry import ToolContext, run_tool
+    ctx = ToolContext(settings=Settings(), store=Store(str(tmp_path / "b.db")), client=None, rates=RATES,
+                      phone="5215500000000")
+    assert (await run_tool("evaluar_oferta", {"tipo_evento": "boda", "monto_mxn": 30000}, ctx))["resultado"] == "falta_formato"
+    out = await run_tool("evaluar_oferta", {"tipo_evento": "boda", "formato": "duo", "monto_mxn": 30000}, ctx)
+    assert out["resultado"] == "abajo_de_lista"

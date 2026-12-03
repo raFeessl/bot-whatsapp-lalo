@@ -6,7 +6,6 @@ from datetime import date
 from pathlib import Path
 
 DIAS = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"]
-FORMATO_POR_OMISION = "solo"
 
 
 def load_rates(path: str) -> dict:
@@ -23,9 +22,18 @@ def _evento(tipo: str, rates: dict) -> dict:
 def _tarifa(tipo: str, formato: str | None, rates: dict) -> dict:
     """Tarifa de un tipo de evento y formato. Acepta la tabla plana (un solo formato) o por formato."""
     ev = _evento(tipo, rates)
-    if "lista_mxn" in ev or "minimo_mxn" in ev:
+    if _es_plana(ev):
         return ev
-    return ev.get((formato or FORMATO_POR_OMISION).strip().lower()) or {}
+    return ev.get((formato or "").strip().lower()) or {}
+
+
+def _es_plana(ev: dict) -> bool:
+    return "lista_mxn" in ev or "minimo_mxn" in ev
+
+
+def _falta_formato(tipo: str, formato: str | None, rates: dict) -> bool:
+    ev = _evento(tipo, rates)
+    return bool(ev) and not _es_plana(ev) and not ev.get("siempre_lalo") and not (formato or "").strip()
 
 
 def _fecha(fecha_iso: str | None) -> date | None:
@@ -63,6 +71,8 @@ def evaluar_oferta(tipo_evento: str, monto_mxn: int, rates: dict, formato: str |
                    fecha: str | None = None, hoy: date | None = None) -> dict:
     if _evento(tipo_evento, rates).get("siempre_lalo"):
         return {"resultado": "consultar_lalo"}
+    if _falta_formato(tipo_evento, formato, rates):
+        return {"resultado": "falta_formato"}
     t = _tarifa(tipo_evento, formato, rates)
     minimo, lista = t.get("minimo_mxn"), t.get("lista_mxn")
     if not minimo:
@@ -79,7 +89,7 @@ def evaluar_oferta(tipo_evento: str, monto_mxn: int, rates: dict, formato: str |
 def hora_extra(formato: str | None, rates: dict) -> int | None:
     h = rates.get("hora_extra_mxn")
     if isinstance(h, dict):
-        return h.get((formato or FORMATO_POR_OMISION).strip().lower())
+        return h.get((formato or "").strip().lower())
     return h
 
 
@@ -88,6 +98,8 @@ def cotizar(tipo_evento: str, formato: str | None, fecha: str | None, rates: dic
     """Precio de lista con recargos para una fecha. Nunca incluye el mínimo."""
     if rates.get("puede_decir_precio", "no") == "no" or _evento(tipo_evento, rates).get("siempre_lalo"):
         return {"precio": "lo_da_lalo"}
+    if _falta_formato(tipo_evento, formato, rates):
+        return {"precio": "falta_formato"}
     t = _tarifa(tipo_evento, formato, rates)
     if not t.get("lista_mxn"):
         return {"precio": "sin_tarifa"}
@@ -103,7 +115,7 @@ def cotizar(tipo_evento: str, formato: str | None, fecha: str | None, rates: dic
 
 def formatos(tipo: str, rates: dict) -> list[str | None]:
     ev = _evento(tipo, rates)
-    if "lista_mxn" in ev or "minimo_mxn" in ev:
+    if _es_plana(ev):
         return [None]
     return [k for k, v in ev.items() if isinstance(v, dict)]
 

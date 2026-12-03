@@ -1,24 +1,196 @@
 {
-  "_nota": "Se llena con las respuestas del formulario de Lalo. Va en /data/rates.json (no se sube al repositorio).",
-  "puede_decir_precio": "desde",
+  "_nota": "Se llena con la tabla de tarifas aprobada por Lalo. Va en /data/rates.json (no se sube al repositorio). El mínimo es confidencial: solo lo lee app/tools/rates.py.",
+  "puede_decir_precio": "lista",
   "anticipo_pct": 50,
+  "hora_extra_mxn": {
+    "solo": null,
+    "duo": null,
+    "ensamble": null
+  },
+  "viaticos": null,
+  "recargos": [
+    {
+      "fechas": [
+        "12-24",
+        "12-25",
+        "12-31",
+        "01-01"
+      ],
+      "pct": 50
+    },
+    {
+      "rango": [
+        "12-01",
+        "12-23"
+      ],
+      "dias": [
+        "vie",
+        "sab"
+      ],
+      "pct": 20
+    },
+    {
+      "urgente_dias": 10,
+      "pct": 15
+    }
+  ],
   "eventos": {
     "boda": {
-      "lista_mxn": null,
-      "minimo_mxn": null,
-      "duracion_min": null
+      "solo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "duo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "ensamble": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      }
     },
     "corporativo": {
-      "lista_mxn": null,
-      "minimo_mxn": null,
-      "duracion_min": null
+      "solo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "duo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "ensamble": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      }
     },
-    "bar": {
-      "lista_mxn": null,
-      "minimo_mxn": null,
-      "duracion_min": null
+    "festival": {
+      "solo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "duo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "ensamble": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      }
+    },
+    "cultural": {
+      "solo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "duo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "ensamble": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      }
+    },
+    "hotel_restaurante": {
+      "solo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "duo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "ensamble": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      }
+    },
+    "en_linea": {
+      "solo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "duo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "ensamble": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      }
+    },
+    "serenata_casa": {
+      "solo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "duo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "ensamble": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      }
+    },
+    "residencia": {
+      "solo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "duo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "ensamble": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      }
+    },
+    "bar_foro": {
+      "solo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "duo": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "ensamble": {
+        "lista_mxn": null,
+        "minimo_mxn": null,
+        "duracion_min": null
+      },
+      "_nota": "Garantía contra porcentaje de taquilla: el bot registra y Lalo decide."
+    },
+    "benefico": {
+      "siempre_lalo": true
     }
-  },
-  "hora_extra_mxn": null,
-  "viaticos": null
+  }
 }

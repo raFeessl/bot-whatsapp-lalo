@@ -86,7 +86,7 @@ async def test_pedir_aprobacion_sends_only_to_lalo(ctx):
 
 def test_tool_definitions_names():
     names = {t["name"] for t in TOOL_DEFINITIONS}
-    assert names == {"consultar_disponibilidad", "evaluar_oferta", "registrar_solicitud", "pedir_aprobacion"}
+    assert names == {"consultar_disponibilidad", "evaluar_oferta", "cotizar", "registrar_solicitud", "pedir_aprobacion"}
     for t in TOOL_DEFINITIONS:
         assert t["input_schema"]["type"] == "object"
 

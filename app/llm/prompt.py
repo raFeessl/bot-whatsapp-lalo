@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from app.config import Settings
-from app.tools.rates import precio_publico
+from app.tools.rates import formatos, precio_publico
 
 BASE = """Eres el asistente de contrataciones de Lalo Hernández, cantautor mexicano. Atiendes por WhatsApp a \
 quienes quieren contratarlo y actúas como su manager: amable, claro y profesional, en español de México, siempre de usted aunque el cliente sea informal. \
@@ -23,7 +23,8 @@ Cómo negocias (buscas la máxima ganancia para Lalo):
 - Cobra los extras que estén abajo (hora adicional, viáticos) cuando apliquen; no los regales.
 - Si evaluar_oferta dice cubre_lista: no regateas a la baja; registras y pides aprobación a Lalo.
 - Si dice abajo_de_lista o alcanza: explica el valor del show y pide acercarse al precio de lista antes de registrar.
-- Si dice no_alcanza: no lo rechazas ni lo aceptas; dile que lo consultas con Lalo y registra la solicitud.
+- Si dice no_alcanza o consultar_lalo: no lo rechazas ni lo aceptas; dile que lo consultas con Lalo y registra la solicitud.
+- Pregunta siempre el formato (solo, dúo o ensamble) y la fecha antes de cotizar o evaluar.
 
 Reglas que nunca rompes:
 - Nunca confirmas una fecha ni cierras un precio: solo Lalo aprueba. Di que lo revisas con Lalo.
@@ -42,14 +43,25 @@ def build_system_prompt(rates: dict, settings: Settings) -> str:
     lines = [BASE, "", "Datos públicos:"]
     if rates.get("bio_corta"):
         lines.append(f"- Sobre Lalo: {rates['bio_corta']}")
-    precios = [(t, precio_publico(t, rates)) for t in sorted((rates.get("eventos") or {}))]
-    precios = [(t, p) for t, p in precios if p]
+    precios = []
+    for t in sorted(rates.get("eventos") or {}):
+        for f in formatos(t, rates):
+            p = precio_publico(t, rates, formato=f)
+            if p:
+                precios.append((f"{t} ({f})" if f else t, p))
     if precios:
         lines += [f"- Precio público para {t}: {p}" for t, p in precios]
     else:
         lines.append("- No hay precios públicos: el precio siempre lo da Lalo.")
-    if rates.get("hora_extra_mxn") and rates.get("puede_decir_precio", "no") != "no":
-        lines.append(f"- Hora adicional: ${int(rates['hora_extra_mxn']):,} MXN")
+    if rates.get("puede_decir_precio", "no") != "no":
+        h = rates.get("hora_extra_mxn")
+        if isinstance(h, dict):
+            lines += [f"- Hora adicional ({f}): ${int(v):,} MXN" for f, v in h.items() if v]
+        elif h:
+            lines.append(f"- Hora adicional: ${int(h):,} MXN")
+    if rates.get("recargos"):
+        lines.append("- Hay recargo por fecha (días festivos, viernes y sábados de diciembre, eventos urgentes): "
+                     "usa cotizar con tipo, formato y fecha para dar el precio exacto; nunca lo calcules tú.")
     if rates.get("viaticos"):
         lines.append(f"- Viáticos: {rates['viaticos']}")
     if rates.get("anticipo_pct") is not None:

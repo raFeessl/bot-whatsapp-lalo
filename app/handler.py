@@ -15,6 +15,7 @@ from app.main import create_app
 from app.media.convert import to_content_blocks
 from app.media.video import MediaTooLarge
 from app.privacy import handle_privacy
+from app.referral import extract_ref_code
 from app.store import Store
 from app.tools.rates import load_rates
 from app.tools.registry import ToolContext
@@ -73,6 +74,9 @@ def build_app(settings: Settings, anthropic=None):
                 return
             if await handle_privacy(msg, store, wa, settings):
                 return
+            code = extract_ref_code(msg.text) if msg.kind == "text" else None
+            if code:
+                store.set_referral(msg.from_, code)
             try:
                 blocks = await to_content_blocks(msg, wa, settings, http)
             except MediaTooLarge:

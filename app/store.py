@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS optouts (phone TEXT PRIMARY KEY, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS spend (month TEXT PRIMARY KEY, usd REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS cap_alerts (month TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS evals (phone TEXT NOT NULL, tipo TEXT NOT NULL, PRIMARY KEY (phone, tipo));
+CREATE TABLE IF NOT EXISTS referrals (phone TEXT PRIMARY KEY, code TEXT NOT NULL, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS noticed (phone TEXT PRIMARY KEY, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS outbox (
   id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT NOT NULL, body TEXT NOT NULL, at TEXT NOT NULL);
@@ -74,6 +75,17 @@ class Store:
     def delete_history(self, phone: str) -> None:
         with self._conn() as c:
             c.execute("DELETE FROM messages WHERE phone=?", (phone,))
+            c.execute("DELETE FROM referrals WHERE phone=?", (phone,))
+
+    # Recomendaciones (comisión a planners): se queda el primer código
+    def set_referral(self, phone: str, code: str) -> None:
+        with self._conn() as c:
+            c.execute("INSERT OR IGNORE INTO referrals (phone, code, at) VALUES (?, ?, ?)", (phone, code, _now()))
+
+    def get_referral(self, phone: str) -> str | None:
+        with self._conn() as c:
+            row = c.execute("SELECT code FROM referrals WHERE phone=?", (phone,)).fetchone()
+        return row[0] if row else None
 
     # Solicitudes y folios
     def create_request(self, phone: str, data: dict) -> str:

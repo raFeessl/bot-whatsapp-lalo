@@ -8,7 +8,8 @@ from app.whatsapp.client import WhatsAppClient
 LABELS = [("tipo_evento", "Evento"), ("fecha", "Fecha"), ("horario", "Horario"), ("ciudad", "Ciudad"),
           ("lugar", "Lugar"), ("asistentes", "Asistentes"), ("formato", "Formato"),
           ("oferta_mxn", "Oferta del cliente (MXN)"), ("evaluacion", "Frente a tu mínimo"),
-          ("nombre_cliente", "Cliente"), ("notas", "Notas")]
+          ("nombre_cliente", "Cliente"), ("referido", "Recomendado por (comisión)"),
+          ("como_supo", "Cómo supo de Lalo"), ("notas", "Notas")]
 
 
 def registrar_solicitud(store: Store, phone: str, datos: dict) -> str:

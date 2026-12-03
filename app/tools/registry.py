@@ -56,7 +56,9 @@ TOOL_DEFINITIONS: list[dict] = [
          "tipo_evento": {"type": "string"}, "fecha": {"type": "string"}, "horario": {"type": "string"},
          "ciudad": {"type": "string"}, "lugar": {"type": "string"}, "asistentes": {"type": "integer"},
          "formato": {"type": "string"}, "oferta_mxn": {"type": "integer"},
-         "nombre_cliente": {"type": "string"}, "notas": {"type": "string"}},
+         "nombre_cliente": {"type": "string"},
+         "como_supo": {"type": "string", "description": "Respuesta del cliente a «¿Cómo supo de Lalo?»"},
+         "notas": {"type": "string"}},
          "required": ["tipo_evento", "fecha"], "additionalProperties": False}},
     {"name": "pedir_aprobacion",
      "description": "Envía la solicitud con folio a Lalo para que apruebe, hagan contraoferta o rechacen.",
@@ -84,6 +86,10 @@ async def run_tool(name: str, data: dict, ctx: ToolContext) -> dict:
         if name == "registrar_solicitud":
             datos = dict(data)
             datos.pop("evaluacion", None)
+            datos.pop("referido", None)
+            codigo = ctx.store.get_referral(ctx.phone)
+            if codigo:
+                datos["referido"] = codigo
             if datos.get("oferta_mxn"):
                 datos["evaluacion"] = evaluar_oferta(datos.get("tipo_evento", ""), int(datos["oferta_mxn"]),
                                                      ctx.rates, formato=datos.get("formato"),

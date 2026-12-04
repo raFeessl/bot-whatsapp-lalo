@@ -89,7 +89,7 @@ def build_app(settings: Settings, anthropic=None):
             if _too_big(blocks):
                 await wa.send_text(msg.from_, FILE_TOO_BIG)
                 return
-            rates = load_rates(settings.rates_path)
+            rates = load_rates(settings.rates_path, settings.rates_json)
             agent = Agent(anthropic=anthropic, store=store, budget=budget, client=wa, settings=settings, rates=rates)
             ctx = ToolContext(settings=settings, store=store, client=wa, rates=rates, phone=msg.from_)
             try:

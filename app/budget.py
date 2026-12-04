@@ -11,8 +11,8 @@ PRICE_OUTPUT = 40.0
 PRICE_CACHE_READ = 0.20
 PRICE_CACHE_WRITE = 10.0  # 1.25x la entrada (escritura de caché de 5 minutos)
 
-CAP_MESSAGE = ("Gracias por escribir. En este momento te atiende una persona del equipo; "
-               "te respondemos muy pronto.")
+CAP_MESSAGE = ("Gracias por escribir. En este momento le atiende una persona del equipo; "
+               "le respondemos muy pronto.")
 
 
 def cost_usd(usage) -> float:

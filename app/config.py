@@ -36,6 +36,7 @@ class Settings:
     privacy_url: str = ""
     calendar_id: str = ""
     rates_path: str = "rates.json"
+    rates_json: str = ""
 
     @property
     def approver_numbers(self) -> frozenset[str]:
@@ -60,4 +61,5 @@ class Settings:
             privacy_url=e("PRIVACY_URL", ""),
             calendar_id=e("CALENDAR_ID", ""),
             rates_path=e("RATES_PATH", "rates.json"),
+            rates_json=e("RATES_JSON", ""),
         )

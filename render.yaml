@@ -14,7 +14,7 @@ services:
       sizeGB: 1              # USD 0.25 al mes
     envVars:
       - key: DRY_RUN
-        value: "true"        # ningún WhatsApp real hasta que Rafael lo autorice
+        value: "false"       # en vivo: Rafael lo autorizó el 4 dic 2026 (número de ABZUG, vía el worker)
       - key: DB_PATH
         value: /data/bot.db
       - key: RATES_PATH
@@ -42,4 +42,6 @@ services:
       - key: PRIVACY_URL
         sync: false
       - key: CALENDAR_ID
+        sync: false
+      - key: RATES_JSON      # tarifas (simuladas hasta que Lalo apruebe las reales); /data/rates.json manda si existe
         sync: false

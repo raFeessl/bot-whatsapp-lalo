@@ -2,17 +2,26 @@
 from __future__ import annotations
 
 import json
+import logging
 from datetime import date
 from pathlib import Path
 
 DIAS = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"]
 
+log = logging.getLogger(__name__)
 
-def load_rates(path: str) -> dict:
+
+def load_rates(path: str, raw: str | None = None) -> dict:
+    """Tarifas del archivo privado; si no existe, las de la variable secreta RATES_JSON (texto JSON)."""
     p = Path(path)
-    if not p.exists():
-        return {"puede_decir_precio": "no", "eventos": {}}
-    return json.loads(p.read_text())
+    if p.exists():
+        return json.loads(p.read_text())
+    if raw:
+        try:
+            return json.loads(raw)
+        except ValueError:
+            log.error("RATES_JSON no es JSON válido; el bot no dará precios")
+    return {"puede_decir_precio": "no", "eventos": {}}
 
 
 def _evento(tipo: str, rates: dict) -> dict:

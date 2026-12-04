@@ -88,7 +88,7 @@ def test_media_failure_polite_reply(make, fixture):
         client, store, fake = make()
         post(client, fixture("image"))
     bodies = [o["body"] for o in store.outbox(CLIENTE)]
-    assert any("No pude abrir tu archivo" in b for b in bodies)
+    assert any("No pude abrir su archivo" in b for b in bodies)
     assert fake.calls == []
 
 

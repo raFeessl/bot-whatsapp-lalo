@@ -14,8 +14,8 @@ from app.whatsapp.client import WhatsAppClient
 log = logging.getLogger(__name__)
 MODEL = "claude-fable-5-2"
 MAX_ROUNDS = 6
-REFUSAL_TEXT = "Gracias por tu mensaje. Una persona del equipo lo revisa y te responde pronto."
-STUCK_TEXT = "Déjame revisarlo con Lalo y te escribo en cuanto tenga respuesta."
+REFUSAL_TEXT = "Gracias por su mensaje. Una persona del equipo lo revisa y le responde pronto."
+STUCK_TEXT = "Permítame revisarlo con Lalo y le escribo en cuanto tenga respuesta."
 
 
 def _dump(block) -> dict:

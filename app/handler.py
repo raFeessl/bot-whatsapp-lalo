@@ -23,10 +23,10 @@ from app.whatsapp.client import MAX_TEXT, MediaUnavailable, WhatsAppClient
 from app.whatsapp.parse import InboundMessage
 
 log = logging.getLogger(__name__)
-MEDIA_FAIL = "No pude abrir tu archivo. ¿Me lo describes con palabras o lo mandas de nuevo?"
+MEDIA_FAIL = "No pude abrir su archivo. ¿Me lo describe con palabras o lo envía de nuevo?"
 MEDIA_TOO_BIG = "Tu video es muy largo para revisarlo aquí. ¿Me mandas uno de menos de 3 minutos o me cuentas qué muestra?"
 FILE_TOO_BIG = "Tu archivo es muy pesado para revisarlo aquí. ¿Me mandas una versión más ligera o me cuentas qué contiene?"
-AGENT_ERROR = "Perdón, tuvimos un problema para responderte. Una persona del equipo te escribe pronto."
+AGENT_ERROR = "Perdón, tuvimos un problema para responderle. Una persona del equipo le escribe pronto."
 MAX_IMAGE_B64 = 5 * 1024 * 1024        # límite por imagen del API
 MAX_PDF_B64 = 20 * 1024 * 1024         # margen bajo el límite de 32 MB por petición
 

@@ -31,14 +31,14 @@ def parse_command(text: str) -> tuple[str, str, int | None] | None:
 
 
 def _client_text(action: str, data: dict, amount: int | None) -> str:
-    evento, fecha = data.get("tipo_evento", "tu evento"), data.get("fecha", "la fecha que pediste")
+    evento, fecha = data.get("tipo_evento", "evento"), data.get("fecha", "la fecha que solicitó")
     if action == "APROBAR":
-        return (f"¡Buenas noticias! Lalo confirmó tu {evento} del {fecha}. Para apartar la fecha te "
+        return (f"¡Buenas noticias! Lalo confirmó su {evento} del {fecha}. Para apartar la fecha le "
                 "enviamos en este chat los datos del anticipo y el contrato.")
     if action == "CONTRA":
-        return (f"Gracias por la espera. Para tu {evento} del {fecha}, Lalo te propone ${amount:,} MXN. "
-                "¿Te funciona? Si sí, te mandamos los datos para apartar la fecha.")
-    return (f"Muchas gracias por pensar en Lalo para tu {evento} del {fecha}. Esta vez no le es posible; "
+        return (f"Gracias por la espera. Para su {evento} del {fecha}, Lalo le propone ${amount:,} MXN. "
+                "¿Le parece bien? Si sí, le mandamos los datos para apartar la fecha.")
+    return (f"Muchas gracias por pensar en Lalo para su {evento} del {fecha}. Esta vez no le es posible; "
             "ojalá podamos coincidir en otra ocasión.")
 
 

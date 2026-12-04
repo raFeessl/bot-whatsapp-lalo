@@ -10,9 +10,9 @@ from app.whatsapp.client import WhatsAppClient
 from app.whatsapp.parse import InboundMessage
 
 OPT_OUT_PATTERNS = [r"baja", r"stop", r"ya no", r"ya no me escribas", r"no me escribas", r"no me escriban"]
-OPT_OUT_CONFIRM = ("Listo, ya no te escribiremos y borramos esta conversación. "
-                   "Si algún día quieres contratar a Lalo, escribe ALTA.")
-OPT_IN_CONFIRM = "¡Bienvenido de nuevo! Cuéntame qué evento tienes en mente."
+OPT_OUT_CONFIRM = ("Listo, ya no le escribiremos y borramos esta conversación. "
+                   "Si algún día desea contratar a Lalo, envíe ALTA.")
+OPT_IN_CONFIRM = "¡Qué gusto saludarle de nuevo! Cuénteme qué evento tiene en mente."
 
 
 def _norm(text: str) -> str:
@@ -26,9 +26,9 @@ def is_opt_out_text(text: str) -> bool:
 
 
 def first_contact_notice(privacy_url: str) -> str:
-    return ("Hola, soy el asistente de contrataciones de Lalo Hernández. Usamos tus datos solo para "
-            f"atender tu solicitud. Aviso de privacidad: {privacy_url} . "
-            "Si no quieres recibir más mensajes, escribe BAJA.")
+    aviso = f" Aviso de privacidad: {privacy_url} ." if privacy_url else ""
+    return ("Hola, soy el asistente de contrataciones de Lalo Hernández. Usamos sus datos solo para "
+            f"atender su solicitud.{aviso} Si no desea recibir más mensajes, envíe BAJA.")
 
 
 async def handle_privacy(msg: InboundMessage, store: Store, client: WhatsAppClient, settings: Settings) -> bool:
